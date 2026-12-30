@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: support-copilot
+data:
+  OPENAI_BASE_URL: "https://api.groq.com/openai/v1"
+  LLM_MODEL: "llama-3.1-8b-instant"
+  EMBEDDING_MODEL: "BAAI/bge-small-en-v1.5"
+  RETRIEVAL_K: "5"
+  CONFIDENCE_THRESHOLD: "0.35"
+  JWT_ALGORITHM: "HS256"
+  JWT_EXPIRE_MINUTES: "480"
+  FRONTEND_URL: "http://localhost:5173"
+  LANGFUSE_HOST: "http://langfuse:3000"

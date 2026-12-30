@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: langfuse-pgdata
+  namespace: support-copilot
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: langfuse-db
+  namespace: support-copilot
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: langfuse-db }
+  template:
+    metadata:
+      labels: { app: langfuse-db }
+    spec:
+      containers:
+        - name: langfuse-db
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: "langfuse"
+            - name: POSTGRES_PASSWORD
+              value: "langfuse"
+            - name: POSTGRES_DB
+              value: "langfuse"
+          volumeMounts:
+            - name: langfuse-pgdata
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "langfuse"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec: { command: ["pg_isready", "-U", "langfuse"] }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: langfuse-pgdata
+          persistentVolumeClaim: { claimName: langfuse-pgdata }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: langfuse-db
+  namespace: support-copilot
+spec:
+  selector: { app: langfuse-db }
+  ports:
+    - port: 5432
+      targetPort: 5432

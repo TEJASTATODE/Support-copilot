@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: langfuse
+  namespace: support-copilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: langfuse }
+  template:
+    metadata:
+      labels: { app: langfuse }
+    spec:
+      containers:
+        - name: langfuse
+          image: langfuse/langfuse:2
+          ports:
+            - containerPort: 3000
+          env:
+            - name: DATABASE_URL
+              value: postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
+            - name: NEXTAUTH_SECRET
+              valueFrom: { secretKeyRef: { name: app-secrets, key: NEXTAUTH_SECRET } }
+            - name: SALT
+              valueFrom: { secretKeyRef: { name: app-secrets, key: SALT } }
+            - name: NEXTAUTH_URL
+              value: http://localhost:3000
+            - name: TELEMETRY_ENABLED
+              value: "false"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: langfuse
+  namespace: support-copilot
+spec:
+  selector: { app: langfuse }
+  ports:
+    - port: 3000
+      targetPort: 3000
